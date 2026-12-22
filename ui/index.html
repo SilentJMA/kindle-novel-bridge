@@ -1,0 +1,139 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Novel Bridge</title>
+<meta name="description" content="Self-hosted OPDS novel bridge for KOReader and Kindle: download web novels, manage a local EPUB library, and read over Wi-Fi.">
+<meta name="robots" content="noindex, nofollow">
+<meta property="og:title" content="Novel Bridge">
+<meta property="og:description" content="Self-hosted OPDS novel bridge for KOReader and Kindle.">
+<meta name="theme-color" content="#F3E3D0">
+<meta name="color-scheme" content="light">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Crect width='16' height='16' rx='3' fill='%2381A6C6'/%3E%3Cpath d='M3.5 3.5h4v9h-4zM8.5 3.5h4v9h-4z' fill='%23F3E3D0'/%3E%3Cpath d='M8 4v8' stroke='%23AACDDC'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="/ui/style.css">
+</head>
+<body>
+<header>
+<h1>Novel Bridge</h1>
+<div class="opds"><span class="muted">KOReader catalog:</span> <a class="opds-link" id="opdsurl" href="/opds"></a> <button type="button" class="btn-secondary" id="opds-copy">Copy</button></div>
+</header>
+<main>
+
+<section class="card" aria-labelledby="lib-h">
+<div class="card-head">
+<h2 id="lib-h">My books <span class="count" id="lib-count"></span></h2>
+</div>
+<p class="visually-hidden">Each book offers EPUB to download the file, Edit details to change its title and author, and Delete to remove it from the server.</p>
+<ul id="lib" class="book-list" role="list" aria-labelledby="lib-h"><li class="empty">Loading…</li></ul>
+</section>
+
+<section class="card" aria-labelledby="add-h">
+<div class="card-head">
+<h2 id="add-h">Add a novel</h2>
+</div>
+<div class="tabs" role="tablist" aria-label="Add a novel">
+<button type="button" role="tab" id="tab-search" aria-controls="panel-search" aria-selected="true" tabindex="0">Search providers</button>
+<button type="button" role="tab" id="tab-paste" aria-controls="panel-paste" aria-selected="false" tabindex="-1">Paste URL</button>
+</div>
+<div role="tabpanel" id="panel-search" aria-labelledby="tab-search">
+<search>
+<form id="search-form" aria-labelledby="search-h">
+<h3 id="search-h" class="visually-hidden">Search providers</h3>
+<div class="field">
+<label for="q">Novel title</label>
+<input type="search" id="q" name="q" required placeholder="e.g. martial world" enterkeyhint="search" autocomplete="off">
+</div>
+<div class="field">
+<label for="src">Provider</label>
+<select id="src" name="src"><option value="">All providers</option></select>
+</div>
+<button type="submit" id="search-submit">Search</button>
+</form>
+</search>
+<div id="results" aria-live="polite"></div>
+</div>
+<div role="tabpanel" id="panel-paste" aria-labelledby="tab-paste" hidden>
+<form id="url-form">
+<div class="field">
+<label for="url">Novel page URL</label>
+<input type="url" id="url" name="url" required placeholder="https://www.royalroad.com/fiction/…" aria-describedby="url-hint url-error" enterkeyhint="done" autocomplete="off" autocapitalize="none" spellcheck="false">
+<p id="url-hint" class="muted small">Paste the address of the novel's page. Works with every provider listed under Settings.</p>
+</div>
+<div class="field">
+<label for="url-title">Title (optional)</label>
+<input type="text" id="url-title" name="title" maxlength="200" placeholder="Leave empty to use the page title" autocomplete="off">
+</div>
+<p id="url-error" class="err-text small" hidden></p>
+<button type="submit" id="url-submit">Queue download</button>
+</form>
+<p class="muted small">You can also queue straight from a provider search result. Long novels take a while — watch them under Downloads.</p>
+</div>
+</section>
+
+<section class="card" aria-labelledby="jobs-h">
+<div class="card-head">
+<h2 id="jobs-h" tabindex="-1">Downloads</h2>
+<button type="button" class="btn-secondary btn-sm" id="clear-finished" hidden>Clear finished</button>
+</div>
+<p class="muted small">Stop pauses a running download · Resume continues a stopped one · Restart retries a failed one · Delete removes a stopped, failed or finished download after asking first. Finished books stay in My books. Expand Log to read a crawler's output.</p>
+<div id="jobs"><div class="empty">Loading…</div></div>
+<p id="job-status-live" class="visually-hidden" aria-live="polite"></p>
+</section>
+
+<details class="card" id="settings">
+<summary>Settings — FlareSolverr &amp; all providers</summary>
+
+<section aria-labelledby="fs-h">
+<h2 id="fs-h">FlareSolverr</h2>
+<form id="fs-form">
+<fieldset class="fs-set">
+<legend>FlareSolverr <span class="muted">(solves anti-bot checks for protected sources)</span></legend>
+<label class="switch-row" for="fs-enabled"><input type="checkbox" id="fs-enabled" role="switch"> Enable FlareSolverr</label>
+<div class="row fs-fields">
+<div class="field">
+<label for="fs-host" class="muted">Host</label>
+<input type="text" id="fs-host" required placeholder="192.168.1.50" autocomplete="off">
+</div>
+<div class="field">
+<label for="fs-port" class="muted">Port</label>
+<input type="number" id="fs-port" required min="1" max="65535" placeholder="8191">
+</div>
+</div>
+<div class="row">
+<button type="submit" id="fs-save">Save settings</button>
+<button type="button" class="btn-secondary" id="fs-test">Test connection</button>
+<span id="fs-pending" class="muted" hidden><span class="spinner"></span> Testing… (bounded, up to ~10 s)</span>
+</div>
+<p id="fs-status" role="status" class="muted">Status: unknown</p>
+</fieldset>
+</form>
+</section>
+
+<section aria-labelledby="sources-h">
+<h2 id="sources-h">Sources — all providers</h2>
+<div class="field">
+<label for="src-filter" class="muted">Filter providers</label>
+<input type="search" id="src-filter" placeholder="Filter by name or host…" autocomplete="off">
+</div>
+<p id="src-count" class="muted small"></p>
+<div id="sources" class="source-list"><div class="empty">Loading…</div></div>
+</section>
+</details>
+
+</main>
+
+<dialog id="confirm-dialog" aria-labelledby="confirm-title">
+<form method="dialog">
+<h1 id="confirm-title" class="dialog-title">Please confirm</h1>
+<p id="confirm-message"></p>
+<div class="row dialog-actions">
+<button value="cancel" autofocus class="btn-secondary">Cancel</button>
+<button value="confirm" class="btn-danger" id="confirm-accept">Delete</button>
+</div>
+</form>
+</dialog>
+<div id="toast" role="status" aria-live="polite"></div>
+<script src="/ui/app.js"></script>
+</body>
+</html>

@@ -1,0 +1,8 @@
+blank_issues_enabled: false
+contact_links:
+  - name: Usage and deployment guide
+    url: https://github.com/SilentJMA/kindle-novel-bridge/blob/main/docs/how-to.md
+    about: Web UI, KOReader catalog, and download controls.
+  - name: Security report
+    url: https://github.com/SilentJMA/kindle-novel-bridge/security/policy
+    about: Report vulnerabilities privately; do not open a public issue.

@@ -1,0 +1,13 @@
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.DS_Store
+.env
+*.log
+*.tmp
+data/
+library/
+jobs.json
+*.epub
+.venv/
+node_modules/

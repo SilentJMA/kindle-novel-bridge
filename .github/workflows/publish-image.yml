@@ -1,0 +1,42 @@
+name: publish-image
+
+# The host receives updates from GitHub Actions only.
+# Every push to main builds the linux/amd64 image here and publishes it to the
+# ghcr package; the host only ever pulls from ghcr (see deploy.sh,
+# which never builds or pushes from an operator machine).
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  packages: write
+
+jobs:
+  build-and-publish:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Set up Docker Buildx
+        uses: docker/setup-buildx-action@v3
+
+      - name: Log in to ghcr
+        uses: docker/login-action@v3
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Build and publish linux/amd64 image
+        uses: docker/build-push-action@v6
+        with:
+          context: .
+          platforms: linux/amd64
+          push: true
+          tags: |
+            ghcr.io/silentjma/kindle-novel-bridge:latest
+            ghcr.io/silentjma/kindle-novel-bridge:sha-${{ github.sha }}
